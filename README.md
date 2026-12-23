@@ -58,10 +58,10 @@ src/
 │   ├── security.py        # bcrypt, JWT access/refresh tokens, revocation, Fernet crypto
 │   ├── gemini.py          # google-genai client (store=False), embeddings & generation
 │   └── parser.py          # PDF/DOCX extraction with page numbers, section hints & chunking
-├── authmodule/            # /auth/*      (model, schema, AuthService, router)
-├── usersmodule/           # /users/*     (model, schema, UserService, router)
-├── documentsmodule/       # /documents/* (model, schema, DocumentService, router)
-└── chatmodule/            # /chat/*      (model, schema, ChatService, router)
+├── authmodule/            # /auth/* (model, schema, AuthService, router)
+├── usersmodule/           # /user/* (model, schema, UserService, router)
+├── documentsmodule/       # /doc/*  (model, schema, DocumentService, router)
+└── chatmodule/            # /chat/* (model, schema, ChatService, router)
 tests/
 └── test_lexify.py         # Unit & mocked API integration tests
 ```
@@ -96,7 +96,6 @@ Requires [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](http
    ```
 
 4. **Verify:**
-   - Health check: `http://localhost:8000/health`
    - Swagger UI: `http://localhost:8000/docs`
    - ReDoc: `http://localhost:8000/redoc`
 
@@ -120,12 +119,6 @@ Only secrets and connection URLs are configured via `.env`:
 
 > Protected endpoints require `Authorization: Bearer <access_token>`.
 
-### System
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/health` | Service health status and legal disclaimer |
-
 ### Auth (`/auth`)
 
 | Method | Path | Rate Limit | Description |
@@ -135,31 +128,31 @@ Only secrets and connection URLs are configured via `.env`:
 | `POST` | `/auth/refresh` | 10 / 1m | Rotate 7d refresh token and issue a new token pair |
 | `POST` | `/auth/logout` | — | Revoke access token `jti` (and optional `refresh_token`) |
 
-### Users & Clients (`/users`)
+### Users & Clients (`/user`)
 
 | Method | Path | Rate Limit | Description |
 |---|---|---|---|
-| `GET` | `/users/profile` | — | Get current user profile (Redis cached) |
-| `PATCH` | `/users/profile` | — | Update display name (invalidates cache) |
-| `POST` | `/users/clients` | — | Create a client/matter record |
-| `GET` | `/users/clients` | — | List current user's clients |
-| `DELETE` | `/users/clients/{client_id}` | — | Delete a client record |
-| `GET` | `/users/audit-logs` | — | List metadata-only audit logs |
-| `DELETE` | `/users/account` | 3 / 1h | Permanently delete account, data, and revoke token |
+| `GET` | `/user/profile` | — | Get current user profile (Redis cached) |
+| `PATCH` | `/user/profile` | — | Update display name (invalidates cache) |
+| `POST` | `/user/clients` | — | Create a client/matter record |
+| `GET` | `/user/clients` | — | List current user's clients |
+| `DELETE` | `/user/clients/{client_id}` | — | Delete a client record |
+| `GET` | `/user/audit-logs` | — | List metadata-only audit logs |
+| `DELETE` | `/user/account` | 3 / 1h | Permanently delete account, data, and revoke token |
 
-### Documents (`/documents`)
+### Documents (`/doc`)
 
 | Method | Path | Rate Limit | Description |
 |---|---|---|---|
-| `POST` | `/documents/analyze` | 10 / 1m | Queue async overview/dates/obligations job (`202` + `job_id`) |
-| `POST` | `/documents/analyze/risks` | 10 / 1m | Risk & playbook checker (`PASS` / `FLAG` / `FAIL` + counter-wording) |
-| `POST` | `/documents/compare` | 10 / 1m | Semantic diff (`mode=diff`) or conflict detection (`mode=conflict`) |
-| `POST` | `/documents/clause-explanation` | 10 / 1m | Plain-text SSE streaming clause-by-clause explanation |
-| `POST` | `/documents/clause-explanation/job` | 10 / 1m | Queue async clause explanation job (`202` + `job_id`) |
-| `GET` | `/documents/jobs/{job_id}` | — | Poll Redis job status (`queued`/`processing`/`completed`/`failed`) |
-| `GET` | `/documents` | — | List stored documents for current user |
-| `GET` | `/documents/{document_id}/export` | — | Export analysis as `?format=json` or `?format=csv` |
-| `DELETE` | `/documents/{document_id}` | — | Permanently delete document, analyses, and cache |
+| `POST` | `/doc/analyze` | 10 / 1m | Queue async overview/dates/obligations job (`202` + `job_id`) |
+| `POST` | `/doc/analyze/risks` | 10 / 1m | Risk & playbook checker (`PASS` / `FLAG` / `FAIL` + counter-wording) |
+| `POST` | `/doc/compare` | 10 / 1m | Semantic diff (`mode=diff`) or conflict detection (`mode=conflict`) |
+| `POST` | `/doc/clause-explanation` | 10 / 1m | Plain-text SSE streaming clause-by-clause explanation |
+| `POST` | `/doc/clause-explanation/job` | 10 / 1m | Queue async clause explanation job (`202` + `job_id`) |
+| `GET` | `/doc/jobs/{job_id}` | — | Poll Redis job status (`queued`/`processing`/`completed`/`failed`) |
+| `GET` | `/doc` | — | List stored documents for current user |
+| `GET` | `/doc/{document_id}/export` | — | Export analysis as `?format=json` or `?format=csv` |
+| `DELETE` | `/doc/{document_id}` | — | Permanently delete document, analyses, and cache |
 
 ### Chat & RAG (`/chat`)
 
