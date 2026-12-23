@@ -72,13 +72,12 @@ All PostgreSQL schemas (`auth`, `users`, `documents`, `chat`), the `pgvector` ex
 
 ## Quick Start
 
-### Option 1: Docker Compose (Recommended)
+Requires [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/).
 
-1. **Clone the repository and switch to `version2`:**
+1. **Clone the repository:**
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/aakashdandekar/Lexify-AI-Legal-Assistant.git
    cd Lexify-AI-Legal-Assistant
-   git checkout version2
    ```
 
 2. **Create `.env` from `.env.example`:**
@@ -100,19 +99,6 @@ All PostgreSQL schemas (`auth`, `users`, `documents`, `chat`), the `pgvector` ex
    - Health check: `http://localhost:8000/health`
    - Swagger UI: `http://localhost:8000/docs`
    - ReDoc: `http://localhost:8000/redoc`
-
-### Option 2: Local Development
-
-Requires **Python 3.12+**, a running **PostgreSQL instance with `pgvector`**, and **Redis 7+**.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-# Edit .env with your local DATABASE_URL, REDIS_URL, SECRET_KEY, FERNET_KEY, and GEMINI_API_KEY
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-```
 
 ---
 
@@ -218,7 +204,7 @@ The test suite covers password hashing, JWT/refresh rotation and revocation, Fer
 
 ## Contributing
 
-1. Fork the repository and create a feature branch from `version2`.
+1. Fork the repository and create a feature branch from `main`.
 2. Keep changes focused, follow the 4-file module pattern (`model.py`, `schema.py`, `service.py`, `router.py`), and add/update tests.
 3. Run `pytest -v` and `docker compose config --quiet` before opening a pull request.
 
