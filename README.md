@@ -42,32 +42,6 @@ flowchart LR
     Auth & Users & Docs & Chat & Worker --> Redis[("Redis 7")]
     Docs & Chat & Worker --> Gemini["Google Gemini API (store=False)"]
 ```
-
-### Project Structure
-
-```text
-main.py                    # FastAPI + Uvicorn entrypoint (lifespan, CORS, routers)
-Dockerfile                 # Python 3.12-slim container image
-docker-compose.yml         # postgres (pgvector:pg16), redis (7-alpine), api (:8000)
-.env.example               # Minimal required secrets & connection URLs
-src/
-├── utils/
-│   ├── database.py        # Async SQLAlchemy engine, Base, AsyncSessionLocal, get_db()
-│   ├── redis.py           # Async Redis client & get_redis()
-│   ├── rate_limit.py      # @rate_limit decorator (normal + failed-attempt lockouts)
-│   ├── security.py        # bcrypt, JWT access/refresh tokens, revocation, Fernet crypto
-│   ├── gemini.py          # google-genai client (store=False), embeddings & generation
-│   └── parser.py          # PDF/DOCX extraction with page numbers, section hints & chunking
-├── authmodule/            # /auth/* (model, schema, AuthService, router)
-├── usersmodule/           # /user/* (model, schema, UserService, router)
-├── documentsmodule/       # /doc/*  (model, schema, DocumentService, router)
-└── chatmodule/            # /chat/* (model, schema, ChatService, router)
-tests/
-└── test_lexify.py         # Unit & mocked API integration tests
-```
-
-All PostgreSQL schemas (`auth`, `users`, `documents`, `chat`), the `pgvector` extension, and ORM tables are created automatically via SQLAlchemy inside `main.py`'s `lifespan` on startup.
-
 ---
 
 ## Quick Start
