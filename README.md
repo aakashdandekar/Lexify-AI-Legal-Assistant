@@ -95,10 +95,6 @@ Requires [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](http
    docker compose up --build
    ```
 
-4. **Verify:**
-   - Swagger UI: `http://localhost:8000/docs`
-   - ReDoc: `http://localhost:8000/redoc`
-
 ---
 
 ## Environment Variables
@@ -119,7 +115,7 @@ Only secrets and connection URLs are configured via `.env`:
 
 > Protected endpoints require `Authorization: Bearer <access_token>`.
 
-### Auth (`/auth`)
+### Auth Module
 
 | Method | Path | Rate Limit | Description |
 |---|---|---|---|
@@ -128,7 +124,7 @@ Only secrets and connection URLs are configured via `.env`:
 | `POST` | `/auth/refresh` | 10 / 1m | Rotate 7d refresh token and issue a new token pair |
 | `POST` | `/auth/logout` | — | Revoke access token `jti` (and optional `refresh_token`) |
 
-### Users & Clients (`/user`)
+### User Module
 
 | Method | Path | Rate Limit | Description |
 |---|---|---|---|
@@ -140,7 +136,7 @@ Only secrets and connection URLs are configured via `.env`:
 | `GET` | `/user/audit-logs` | — | List metadata-only audit logs |
 | `DELETE` | `/user/account` | 3 / 1h | Permanently delete account, data, and revoke token |
 
-### Documents (`/doc`)
+### Document Module
 
 | Method | Path | Rate Limit | Description |
 |---|---|---|---|
@@ -154,7 +150,7 @@ Only secrets and connection URLs are configured via `.env`:
 | `GET` | `/doc/{document_id}/export` | — | Export analysis as `?format=json` or `?format=csv` |
 | `DELETE` | `/doc/{document_id}` | — | Permanently delete document, analyses, and cache |
 
-### Chat & RAG (`/chat`)
+### Chat Module
 
 | Method | Path | Rate Limit | Description |
 |---|---|---|---|
@@ -184,22 +180,6 @@ Streaming endpoints return `Content-Type: text/event-stream` with three event ty
 - **Secrets management:** Never commit `.env` (already excluded in `.gitignore`).
 
 ---
-
-## Running Tests
-
-```bash
-pytest -v
-```
-
-The test suite covers password hashing, JWT/refresh rotation and revocation, Fernet encryption, DOCX parsing/chunking, `@rate_limit` normal and 3-failed-login lockout behavior, unversioned routes, refusal gating, and plain-text SSE streaming using mocked external dependencies.
-
----
-
-## Contributing
-
-1. Fork the repository and create a feature branch from `main`.
-2. Keep changes focused, follow the 4-file module pattern (`model.py`, `schema.py`, `service.py`, `router.py`), and add/update tests.
-3. Run `pytest -v` and `docker compose config --quiet` before opening a pull request.
 
 ## License
 
