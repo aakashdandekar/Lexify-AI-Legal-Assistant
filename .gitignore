@@ -1,0 +1,10 @@
+.env
+IMPLEMENTATION_PLAN.md
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+.DS_Store
+*.pyc
+test/*
