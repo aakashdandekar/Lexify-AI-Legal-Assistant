@@ -44,7 +44,7 @@ flowchart LR
 ```
 ---
 
-## Quick Start
+## Usage
 
 Requires [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/).
 
@@ -68,21 +68,6 @@ Requires [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](http
    ```bash
    docker compose up --build
    ```
-
----
-
-## Environment Variables
-
-Only secrets and connection URLs are configured via `.env`:
-
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | Async PostgreSQL connection string (`postgresql+asyncpg://...`) |
-| `REDIS_URL` | Redis connection string (`redis://...`) |
-| `SECRET_KEY` | Signing secret for JWT access and refresh tokens |
-| `FERNET_KEY` | Base64 Fernet key for encrypting stored documents & chat history |
-| `GEMINI_API_KEY` | Google Gemini API key ([AI Studio](https://aistudio.google.com/)) |
-
 ---
 
 ## API Reference
