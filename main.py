@@ -1,5 +1,5 @@
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -18,50 +18,40 @@ from src.utils.redis import redis_client
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     async with engine.begin() as conn:
-        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        await conn.execute(text('CREATE SCHEMA IF NOT EXISTS "auth"'))
-        await conn.execute(text('CREATE SCHEMA IF NOT EXISTS "users"'))
-        await conn.execute(text('CREATE SCHEMA IF NOT EXISTS "documents"'))
-        await conn.execute(text('CREATE SCHEMA IF NOT EXISTS "chat"'))
+        for sql in (
+            "CREATE EXTENSION IF NOT EXISTS vector",
+            'CREATE SCHEMA IF NOT EXISTS "auth"',
+            'CREATE SCHEMA IF NOT EXISTS "users"',
+            'CREATE SCHEMA IF NOT EXISTS "documents"',
+            'CREATE SCHEMA IF NOT EXISTS "chat"',
+        ):
+            await conn.execute(text(sql))
         await conn.run_sync(Base.metadata.create_all)
-    worker_task = asyncio.create_task(run_document_worker(redis_client))
+    worker = asyncio.create_task(run_document_worker(redis_client))
     try:
         yield
     finally:
-        worker_task.cancel()
-        try:
-            await worker_task
-        except asyncio.CancelledError:
-            pass
+        worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await worker
         await redis_client.aclose()
         await engine.dispose()
 
 
-app = FastAPI(
-    title="Lexify AI Legal Assistant API",
-    version="2.0.0",
-    description=f"Pure FastAPI backend for legal document analysis and citation-grounded RAG chat. {LEGAL_DISCLAIMER}",
-    lifespan=lifespan,
-)
+app = FastAPI(lifespan=lifespan,)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_origins=["http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.include_router(auth_router)
-app.include_router(users_router)
-app.include_router(documents_router)
-app.include_router(chat_router)
-
-
-@app.get("/health", tags=["System"])
-async def health() -> dict[str, str]:
-    return {"status": "ok", "service": "lexify-api", "disclaimer": LEGAL_DISCLAIMER}
-
+app.include_router(auth_router, prefix="/auth")
+app.include_router(users_router, prefix="/user")
+app.include_router(documents_router, prefix="/doc")
+app.include_router(chat_router, prefix="/chat")
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=False)

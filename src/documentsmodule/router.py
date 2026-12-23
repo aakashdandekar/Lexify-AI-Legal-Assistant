@@ -13,10 +13,11 @@ from src.documentsmodule.schema import (
 from src.documentsmodule.service import DocumentService
 from src.utils.database import get_db
 from src.utils.parser import parse_upload
-from src.utils.redis import get_redis, rate_limit
+from src.utils.rate_limit import rate_limit
+from src.utils.redis import get_redis
 from src.utils.security import AuthenticatedUser, get_current_user
 
-router = APIRouter(prefix="/documents", tags=["Documents"])
+router = APIRouter(tags=["Documents Module"])
 
 
 @router.post("/analyze", response_model=JobStatusResponse, status_code=status.HTTP_202_ACCEPTED)

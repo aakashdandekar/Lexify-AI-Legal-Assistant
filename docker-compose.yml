@@ -27,7 +27,7 @@ services:
       timeout: 5s
       retries: 10
 
-  api:
+  service:
     build: .
     env_file:
       - path: .env

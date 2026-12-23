@@ -11,10 +11,11 @@ from src.usersmodule.schema import (
 )
 from src.usersmodule.service import UserService
 from src.utils.database import get_db
-from src.utils.redis import get_redis, rate_limit
+from src.utils.rate_limit import rate_limit
+from src.utils.redis import get_redis
 from src.utils.security import AuthenticatedUser, get_current_user
 
-router = APIRouter(prefix="/users", tags=["Users & Clients"])
+router = APIRouter(tags=["User Modules"])
 
 
 @router.get("/profile", response_model=ProfileResponse)

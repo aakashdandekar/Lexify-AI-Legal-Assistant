@@ -20,10 +20,10 @@ REFRESH_TOKEN_EXPIRE_DAYS = 7
 FERNET_KEY = os.getenv("FERNET_KEY", "")
 REVOKED_PREFIX = "auth:revoked:"
 REFRESH_PREFIX = "auth:refresh:"
+
 security = HTTPBearer()
+
 fernet = Fernet(FERNET_KEY.encode("utf-8")) if FERNET_KEY else None
-
-
 @dataclass(frozen=True)
 class AuthenticatedUser:
     user_id: str

@@ -11,7 +11,7 @@ os.environ.setdefault("SECRET_KEY", "test-jwt-secret-key-for-unit-tests-only")
 os.environ.setdefault("FERNET_KEY", Fernet.generate_key().decode("utf-8"))
 
 from src.utils.parser import parse_upload
-from src.utils.redis import rate_limit
+from src.utils.rate_limit import rate_limit
 from src.utils.security import (
     AuthenticatedUser,
     REFRESH_PREFIX,
@@ -186,51 +186,55 @@ async def test_parse_upload_docx():
 
 @pytest.mark.asyncio
 async def test_rate_limit_normal_mode():
-    r = FakeRedis()
+    from types import SimpleNamespace
 
-    @rate_limit(max_requests=2, window_seconds=60, scope="test_normal", key_builder=lambda _: "u1")
-    async def endpoint(redis_client=None):
+    r = FakeRedis()
+    user = SimpleNamespace(user_id="u1")
+
+    @rate_limit(max_requests=2, window_seconds=60, scope="test_normal")
+    async def endpoint(current_user=None, redis_client=None):
         return {"ok": True}
 
-    assert await endpoint(redis_client=r) == {"ok": True}
-    assert await endpoint(redis_client=r) == {"ok": True}
+    assert await endpoint(current_user=user, redis_client=r) == {"ok": True}
+    assert await endpoint(current_user=user, redis_client=r) == {"ok": True}
     with pytest.raises(HTTPException) as exc:
-        await endpoint(redis_client=r)
+        await endpoint(current_user=user, redis_client=r)
     assert exc.value.status_code == 429
     assert "Retry-After" in exc.value.headers
 
 
 @pytest.mark.asyncio
 async def test_rate_limit_login_lockout_and_reset():
-    r = FakeRedis()
+    from types import SimpleNamespace
 
-    @rate_limit(
-        max_requests=3,
-        window_seconds=900,
-        scope="login",
-        on_failure_only=True,
-        key_builder=lambda kw: f"1.2.3.4:{kw['email']}",
-    )
-    async def fake_login(email: str, ok: bool, redis_client=None):
+    r = FakeRedis()
+    req = SimpleNamespace(client=SimpleNamespace(host="1.2.3.4"))
+
+    @rate_limit(max_requests=3, window_seconds=900, scope="login", on_failure_only=True)
+    async def fake_login(request=None, payload=None, ok: bool = False, redis_client=None):
         if not ok:
             raise HTTPException(status_code=401, detail="Invalid credentials")
         return {"access_token": "tok"}
 
+    alice = SimpleNamespace(email="alice@example.com")
+    bob = SimpleNamespace(email="bob@example.com")
+    carol = SimpleNamespace(email="carol@example.com")
+
     for _ in range(3):
         with pytest.raises(HTTPException) as exc:
-            await fake_login(email="alice@example.com", ok=False, redis_client=r)
+            await fake_login(request=req, payload=alice, ok=False, redis_client=r)
         assert exc.value.status_code == 401
 
     with pytest.raises(HTTPException) as exc:
-        await fake_login(email="alice@example.com", ok=True, redis_client=r)
+        await fake_login(request=req, payload=alice, ok=True, redis_client=r)
     assert exc.value.status_code == 429
 
-    assert await fake_login(email="bob@example.com", ok=True, redis_client=r) == {"access_token": "tok"}
+    assert await fake_login(request=req, payload=bob, ok=True, redis_client=r) == {"access_token": "tok"}
 
     for _ in range(2):
         with pytest.raises(HTTPException):
-            await fake_login(email="carol@example.com", ok=False, redis_client=r)
-    assert await fake_login(email="carol@example.com", ok=True, redis_client=r) == {"access_token": "tok"}
+            await fake_login(request=req, payload=carol, ok=False, redis_client=r)
+    assert await fake_login(request=req, payload=carol, ok=True, redis_client=r) == {"access_token": "tok"}
     assert await r.get("ratelimit:login:1.2.3.4:carol@example.com") is None
 
 

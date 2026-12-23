@@ -11,10 +11,11 @@ from src.authmodule.schema import (
 )
 from src.authmodule.service import AuthService
 from src.utils.database import get_db
-from src.utils.redis import get_redis, rate_limit
+from src.utils.rate_limit import rate_limit
+from src.utils.redis import get_redis
 from src.utils.security import AuthenticatedUser, get_current_user
 
-router = APIRouter(prefix="/auth", tags=["Auth"])
+router = APIRouter(tags=["Auth Module"])
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
@@ -29,16 +30,7 @@ async def register(
 
 
 @router.post("/login", response_model=TokenResponse)
-@rate_limit(
-    max_requests=3,
-    window_seconds=900,
-    scope="login",
-    on_failure_only=True,
-    key_builder=lambda kw: (
-        f"{kw['request'].client.host if kw.get('request') and kw['request'].client else 'unknown'}:"
-        f"{kw['payload'].email.strip().lower() if kw.get('payload') else 'unknown'}"
-    ),
-)
+@rate_limit(max_requests=3, window_seconds=900, scope="login", on_failure_only=True)
 async def login(
     request: Request,
     payload: LoginRequest,

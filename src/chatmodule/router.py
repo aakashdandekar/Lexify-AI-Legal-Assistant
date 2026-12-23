@@ -7,10 +7,11 @@ from src.chatmodule.schema import ChatMessageRequest, SessionDetailResponse, Ses
 from src.chatmodule.service import ChatService
 from src.utils.database import get_db
 from src.utils.parser import parse_upload
-from src.utils.redis import get_redis, rate_limit
+from src.utils.rate_limit import rate_limit
+from src.utils.redis import get_redis
 from src.utils.security import AuthenticatedUser, get_current_user
 
-router = APIRouter(prefix="/chat", tags=["Chat & RAG"])
+router = APIRouter(tags=["Chat Module"])
 
 
 @router.post("/sessions", response_model=SessionResponse, status_code=status.HTTP_201_CREATED)
